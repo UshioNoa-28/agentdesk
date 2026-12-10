@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "anna-agent"
+version = "0.1.0"
+description = "AgentDesk, a terminal coding agent with LangGraph workflows and multi-agent collaboration"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "httpx>=0.27,<1.0",
+    "pydantic-settings>=2.7,<3.0",
+    "pyyaml>=6.0,<7.0",
+    "dishka>=1.5,<2.0",
+    "sqlalchemy[asyncio]>=2.0,<3.0",
+    "aiosqlite>=0.20,<1.0",
+    "langchain-core>=0.3,<2.0",
+    "langchain-openai>=0.3,<2.0",
+    "tiktoken>=0.8,<1.0",
+    "langgraph>=0.3,<2.0",
+    "jsonschema>=4.23,<5.0",
+    "mcp>=1.29,<1.30",
+    "python-dotenv>=1.0,<2.0",
+    "prompt-toolkit>=3.0,<4.0",
+    "rich>=13.0,<14.0",
+    "rank-bm25>=0.2.2,<0.3",
+    "bashlex>=0.18,<1.0",
+]
+
+[project.scripts]
+agentdesk = "tui.__main__:main"
+
+[tool.uv]
+# 国内默认走清华镜像，避免 uv sync/run 直连 pypi.org 超时。CI/海外可用
+# UV_DEFAULT_INDEX 或 --index-url 覆盖。
+[[tool.uv.index]]
+name = "tsinghua"
+url = "https://pypi.tuna.tsinghua.edu.cn/simple"
+default = true
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["agent*", "tui*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.pytest.ini_options]
+# benchmarks/ 下是被测任务包的模板：那里的基线代码是故意有缺陷的，
+# 由判分器在临时工作副本里运行。不收进本套件，否则题目的缺陷会被当成本仓库的测试失败。
+testpaths = ["tests"]
+norecursedirs = ["benchmarks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0,<9.0",
+    "ruff>=0.6,<1.0",
+]
